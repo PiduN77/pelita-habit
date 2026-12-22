@@ -88,9 +88,11 @@ async function enable(): Promise<void> {
 
     try {
         endpoint.value = await subscribe();
-    } catch {
+    } catch (error) {
         endpoint.value = null;
-        notifyError('Pengingat gagal diaktifkan di perangkat ini.');
+        notifyError(
+            `Pengingat gagal diaktifkan di perangkat ini. (${error instanceof Error ? `${error.name}: ${error.message}` : error})`,
+        );
     }
 
     if (endpoint.value) {
