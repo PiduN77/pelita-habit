@@ -19,6 +19,23 @@ class AuthenticationTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_remembered_login_sets_long_lived_cookie()
+    {
+        $user = User::factory()->create();
+
+        $response = $this->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'password',
+            'remember' => '1',
+        ]);
+
+        $this->assertAuthenticated();
+        $cookie = collect($response->headers->getCookies())
+            ->first(fn ($cookie) => str_starts_with($cookie->getName(), 'remember_web'));
+        $this->assertNotNull($cookie);
+        $this->assertGreaterThan(now()->addDays(300)->timestamp, $cookie->getExpiresTime());
+    }
+
     public function test_users_can_authenticate_using_the_login_screen()
     {
         $user = User::factory()->create();

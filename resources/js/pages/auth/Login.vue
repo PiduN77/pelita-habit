@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import { onMounted, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
@@ -18,6 +19,15 @@ defineProps<{
     canResetPassword: boolean;
     canRegister: boolean;
 }>();
+
+// Di aplikasi yang dipasang (PWA), login selalu diingat.
+const installed = ref(false);
+
+onMounted(() => {
+    installed.value =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true;
+});
 </script>
 
 <template>
@@ -77,12 +87,18 @@ defineProps<{
                     <InputError :message="errors.password" />
                 </div>
 
-                <div class="flex items-center justify-between">
+                <input
+                    v-if="installed"
+                    type="hidden"
+                    name="remember"
+                    value="1"
+                />
+                <div v-else class="flex items-center justify-between">
                     <Label for="remember" class="flex items-center space-x-3">
                         <Checkbox
                             id="remember"
                             name="remember"
-                            :default-value="true"
+                            :default-value="false"
                             :tabindex="3"
                         />
                         <span>Tetap masuk</span>
